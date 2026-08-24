@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+
+  <meta
+    name="description"
+    content="India DisasterWatch - location-based disaster awareness, weather, warnings and historical disaster information."
+  />
+
+  <title>India DisasterWatch</title>
+
+  <!-- Leaflet -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+
+  <!-- Application CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- ================= NAVBAR ================= -->
+
+  <nav class="navbar">
+
+    <div class="logo">
+      🇮🇳 India<span>DisasterWatch</span>
+    </div>
+
+    <button
+      class="mobile-menu-button"
+      id="mobileMenuButton"
+      aria-label="Open menu"
+    >
+      ☰
+    </button>
+
+    <ul class="nav-links" id="navLinks">
+
+      <li>
+        <a href="#dashboard">Dashboard</a>
+      </li>
+
+      <li>
+        <a href="#map-section">Map</a>
+      </li>
+
+      <li>
+        <a href="#weather">Weather</a>
+      </li>
+
+      <li>
+        <a href="#alerts">Alerts</a>
+      </li>
+
+      <li>
+        <a href="#history">History</a>
+      </li>
+
+      <li>
+        <a href="#safety">Safety</a>
+      </li>
+
+    </ul>
+
+  </nav>
+
+
+  <!-- ================= HERO ================= -->
+
+  <header class="hero">
+
+    <div class="hero-content">
+
+      <div class="live-badge">
+        <span class="live-dot"></span>
+        INDIA-WIDE DISASTER AWARENESS
+      </div>
+
+      <h1>
+        Know Your Risk.
+        <span>Prepare Early.</span>
+      </h1>
+
+      <p>
+        A location-aware disaster information dashboard for India,
+        combining your current location, weather, official warning
+        information and historical disaster records.
+      </p>
+
+      <div class="hero-buttons">
+
+        <button
+          class="btn btn-primary"
+          id="locateHeroButton"
+        >
+          📍 Find My Location
+        </button>
+
+        <a
+          href="#map-section"
+          class="btn btn-secondary"
+        >
+          🗺️ Explore India Map
+        </a>
+
+      </div>
+
+      <p class="small-note">
+        This website does not predict disasters with certainty.
+        Always follow official emergency warnings.
+      </p>
+
+    </div>
+
+  </header>
+
+
+  <!-- ================= LOCATION ================= -->
+
+  <section class="section" id="dashboard">
+
+    <div class="section-heading">
+
+      <span class="eyebrow">
+        YOUR LOCATION
+      </span>
+
+      <h2>
+        Current Location Status
+      </h2>
+
+      <p>
+        Allow location access to identify your approximate
+        state/district and find nearby historical records.
+      </p>
+
+    </div>
+
+
+    <div class="location-grid">
+
+      <div class="info-card location-main">
+
+        <div class="card-icon">
+          📍
+        </div>
+
+        <div>
+
+          <h3 id="locationStatus">
+            Location not detected
+          </h3>
+
+          <p id="coordinates">
+            Click "Find My Location" to begin.
+          </p>
+
+        </div>
+
+        <button
+          class="small-button"
+          id="locateButton"
+        >
+          Detect
+        </button>
+
+      </div>
+
+
+      <div class="info-card">
+
+        <span class="label">
+          State / UT
+        </span>
+
+        <strong id="currentState">
+          —
+        </strong>
+
+      </div>
+
+
+      <div class="info-card">
+
+        <span class="label">
+          Nearest District
+        </span>
+
+        <strong id="currentDistrict">
+          —
+        </strong>
+
+      </div>
+
+
+      <div class="info-card">
+
+        <span class="label">
+          Nearby Historical Events
+        </span>
+
+        <strong id="nearbyEventsCount">
+          —
+        </strong>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- ================= DASHBOARD STATS ================= -->
+
+  <section class="section">
+
+    <div class="stats-grid">
+
+      <div class="stat-card">
+
+        <span>
+          🇮🇳 Coverage
+        </span>
+
+        <strong>
+          India
+        </strong>
+
+        <small>
+          States & Union Territories
+        </small>
+
+      </div>
+
+
+      <div class="stat-card">
+
+        <span>
+          📜 Historical Records
+        </span>
+
+        <strong id="eventCount">
+          0
+        </strong>
+
+        <small>
+          Demo records loaded
+        </small>
+
+      </div>
+
+
+      <div class="stat-card">
+
+        <span>
+          🚨 Official Alerts
+        </span>
+
+        <strong id="alertCount">
+          —
+        </strong>
+
+        <small>
+          Current feed status
+        </small>
+
+      </div>
+
+
+      <div class="stat-card">
+
+        <span>
+          🌦️ Weather
+        </span>
+
+        <strong id="weatherTemperature">
+          —
+        </strong>
+
+        <small id="weatherDescription">
+          Waiting for location
+        </small>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- ================= MAP ================= -->
+
+  <section
+    class="section"
+    id="map-section"
+  >
+
+    <div class="section-heading">
+
+      <span class="eyebrow">
+        INDIA MAP
+      </span>
+
+      <h2>
+        Disaster & Location Map
+      </h2>
+
+      <p>
+        View your location, India state boundaries and historical
+        disaster records.
+      </p>
+
+    </div>
+
+
+    <div class="map-panel">
+
+      <div class="map-toolbar">
+
+        <select id="stateFilter">
+
+          <option value="all">
+            All States / UTs
+          </option>
+
+        </select>
+
+
+        <select id="disasterFilter">
+
+          <option value="all">
+            All Disaster Types
+          </option>
+
+        </select>
+
+
+        <select id="yearFilterMap">
+
+          <option value="all">
+            All Years
+          </option>
+
+        </select>
+
+
+        <button
+          class="btn btn-primary"
+          id="resetMapButton"
+        >
+          Reset
+        </button>
+
+      </div>
+
+
+      <div id="map"></div>
+
+      <div class="map-legend">
+
+        <span>
+          <i class="legend-dot user-dot"></i>
+          Your Location
+        </span>
+
+        <span>
+          <i class="legend-dot flood-dot"></i>
+          Flood
+        </span>
+
+        <span>
+          <i class="legend-dot earthquake-dot"></i>
+          Earthquake
+        </span>
+
+        <span>
+          <i class="legend-dot landslide-dot"></i>
+          Landslide
+        </span>
+
+        <span>
+          <i class="legend-dot cyclone-dot"></i>
+          Cyclone
+        </span>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- ================= WEATHER ================= -->
+
+  <section
+    class="section"
+    id="weather"
+  >
+
+    <div class="section-heading">
+
+      <span class="eyebrow">
+        LIVE WEATHER
+      </span>
+
+      <h2>
+        Current Weather
+      </h2>
+
+      <p>
+        Weather is requested using your browser location.
+      </p>
+
+    </div>
+
+
+    <div class="weather-grid">
+
+      <div class="weather-main">
+
+        <div class="weather-icon" id="weatherIcon">
+          🌤️
+        </div>
+
+        <div>
+
+          <span class="label">
+            Current temperature
+          </span>
+
+          <strong
+            id="temperatureLarge"
+          >
+            —
+          </strong>
+
+          <p id="weatherLocation">
+            Location required
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="weather-item">
+
+        <span>
+          💨 Wind
+        </span>
+
+        <strong id="windSpeed">
+          —
+        </strong>
+
+      </div>
+
+
+      <div class="weather-item">
+
+        <span>
+          💧 Humidity
+        </span>
+
+        <strong id="humidity">
+          —
+        </strong>
+
+      </div>
+
+
+      <div class="weather-item">
+
+        <span>
+          🌧️ Precipitation
+        </span>
+
+        <strong id="precipitation">
+          —
+        </strong>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- ================= ALERTS ================= -->
+
+  <section
+    class="section"
+    id="alerts"
+  >
+
+    <div class="section-heading">
+
+      <span class="eyebrow warning-eyebrow">
+        OFFICIAL WARNINGS
+      </span>
+
+      <h2>
+        Disaster Alert Status
+      </h2>
+
+      <p>
+        Official warning information should come from government
+        sources such as NDMA/SACHET and IMD.
+      </p>
+
+    </div>
+
+
+    <div class="alert-status-card">
+
+      <div
+        class="alert-status-icon"
+        id="alertStatusIcon"
+      >
+        🔄
+      </div>
+
+      <div class="alert-status-content">
+
+        <h3 id="alertStatusTitle">
+          Checking alert service...
+        </h3>
+
+        <p id="alertStatusMessage">
+          The application will attempt to load the configured
+          official alert endpoint.
+        </p>
+
+        <small id="alertLastUpdated">
+          —
+        </small>
+
+      </div>
+
+      <a
+        href="https://sachet.ndma.gov.in/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-secondary"
+      >
+        Open NDMA SACHET
+      </a>
+
+    </div>
+
+
+    <div
+      class="alerts-list"
+      id="alertsList"
+    >
+      <div class="empty-state">
+        No alert records loaded yet.
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- ================= HISTORICAL EVENTS ================= -->
+
+  <section
+    class="section"
+    id="history"
+  >
+
+    <div class="section-heading">
+
+      <span class="eyebrow">
+        HISTORY
+      </span>
+
+      <h2>
+        Historical Disaster Events
+      </h2>
+
+      <p>
+        This frontend supports a large verified dataset. The records
+        below are clearly marked as demonstration data until you
+        connect your own verified historical database.
+      </p>
+
+    </div>
+
+
+    <div class="history-controls">
+
+      <input
+        type="search"
+        id="historySearch"
+        placeholder="Search state, district, disaster..."
+      />
+
+
+      <select id="historyStateFilter">
+
+        <option value="all">
+          All States / UTs
+        </option>
+
+      </select>
+
+
+      <select id="historyTypeFilter">
+
+        <option value="all">
+          All Disaster Types
+        </option>
+
+      </select>
+
+
+      <select id="historyYearFilter">
+
+        <option value="all">
+          All Years
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+
+          <tr>
+
+            <th>
+              Date
+            </th>
+
+            <th>
+              State / UT
+            </th>
+
+            <th>
+              District / Location
+            </th>
+
+            <th>
+              Disaster
+            </th>
+
+            <th>
+              Source
+            </th>
+
+          </tr>
+
+        </thead>
+
+        <tbody
+          id="historyTable"
+        ></tbody>
+
+      </table>
+
+    </div>
+
+  </section>
+
+
+  <!-- ================= NEARBY HISTORY ================= -->
+
+  <section class="section">
+
+    <div class="section-heading">
+
+      <span class="eyebrow">
+        LOCATION HISTORY
+      </span>
+
+      <h2>
+        Historical Events Near You
+      </h2>
+
+      <p>
+        After location permission is granted, this section finds
+        records within the configured radius.
+      </p>
+
+    </div>
+
+
+    <div
+      class="nearby-grid"
+      id="nearbyEvents"
+    >
+
+      <div class="empty-state">
+        Detect your location to see nearby historical records.
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- ================= RISK ================= -->
+
+  <section class="section">
+
+    <div class="section-heading">
+
+      <span class="eyebrow">
+        RISK INFORMATION
+      </span>
+
+      <h2>
+        What Could Happen in the Future?
+      </h2>
+
+      <p>
+        A website cannot reliably state that a disaster definitely
+        will or will not happen in the future. This dashboard instead
+        displays official warnings, forecasts and historical risk
+        information when available.
+      </p>
+
+    </div>
+
+
+    <div class="risk-grid">
+
+      <div class="risk-card">
+
+        <div class="risk-icon">
+          ⚠️
+        </div>
+
+        <h3>
+          Official Warning
+        </h3>
+
+        <p id="futureWarningText">
+          No location-based official warning has been loaded yet.
+        </p>
+
+      </div>
+
+
+      <div class="risk-card">
+
+        <div class="risk-icon">
+          📊
+        </div>
+
+        <h3>
+          Historical Risk
+        </h3>
+
+        <p id="historicalRiskText">
+          Detect your location to calculate a historical-event
+          summary from the loaded dataset.
+        </p>
+
+      </div>
+
+
+      <div class="risk-card">
+
+        <div class="risk-icon">
+          🌦️
+        </div>
+
+        <h3>
+          Weather Forecast
+        </h3>
+
+        <p id="forecastRiskText">
+          Weather forecast will appear after location detection.
+        </p>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- ================= CHART ================= -->
+
+  <section class="section">
+
+    <div class="section-heading">
+
+      <span class="eyebrow">
+        ANALYTICS
+      </span>
+
+      <h2>
+        Historical Disaster Trend
+      </h2>
+
+    </div>
+
+
+    <div class="chart-card">
+
+      <canvas
+        id="disasterChart"
+        width="1000"
+        height="400"
+      ></canvas>
+
+    </div>
+
+  </section>
+
+
+  <!-- ================= SAFETY ================= -->
+
+  <section
+    class="section"
+    id="safety"
+  >
+
+    <div class="section-heading">
+
+      <span class="eyebrow">
+        PREPAREDNESS
+      </span>
+
+      <h2>
+        Basic Disaster Safety
+      </h2>
+
+    </div>
+
+
+    <div class="safety-grid">
+
+      <article class="safety-card">
+
+        <div>
+          🌊
+        </div>
+
+        <h3>
+          Flood
+        </h3>
+
+        <ul>
+
+          <li>
+            Follow official warnings.
+          </li>
+
+          <li>
+            Move to safer ground when instructed.
+          </li>
+
+          <li>
+            Never enter moving floodwater.
+          </li>
+
+        </ul>
+
+      </article>
+
+
+      <article class="safety-card">
+
+        <div>
+          🌍
+        </div>
+
+        <h3>
+          Earthquake
+        </h3>
+
+        <ul>
+
+          <li>
+            Drop, Cover and Hold On.
+          </li>
+
+          <li>
+            Stay away from damaged structures.
+          </li>
+
+          <li>
+            Follow official instructions.
+          </li>
+
+        </ul>
+
+      </article>
+
+
+      <article class="safety-card">
+
+        <div>
+          ⛰️
+        </div>
+
+        <h3>
+          Landslide
+        </h3>
+
+        <ul>
+
+          <li>
+            Pay attention to heavy-rain warnings.
+          </li>
+
+          <li>
+            Avoid unstable slopes.
+          </li>
+
+          <li>
+            Follow evacuation instructions.
+          </li>
+
+        </ul>
+
+      </article>
+
+
+      <article class="safety-card">
+
+        <div>
+          🌀
+        </div>
+
+        <h3>
+          Cyclone
+        </h3>
+
+        <ul>
+
+          <li>
+            Monitor official warnings.
+          </li>
+
+          <li>
+            Stay indoors when advised.
+          </li>
+
+          <li>
+            Keep away from damaged power lines.
+          </li>
+
+        </ul>
+
+      </article>
+
+
+      <article class="safety-card">
+
+        <div>
+          ⚡
+        </div>
+
+        <h3>
+          Lightning
+        </h3>
+
+        <ul>
+
+          <li>
+            Move indoors during thunderstorms.
+          </li>
+
+          <li>
+            Avoid isolated trees and open areas.
+          </li>
+
+          <li>
+            Follow local warnings.
+          </li>
+
+        </ul>
+
+      </article>
+
+
+      <article class="safety-card">
+
+        <div>
+          🔥
+        </div>
+
+        <h3>
+          Forest Fire
+        </h3>
+
+        <ul>
+
+          <li>
+            Follow evacuation instructions.
+          </li>
+
+          <li>
+            Avoid restricted fire zones.
+          </li>
+
+          <li>
+            Follow official emergency information.
+          </li>
+
+        </ul>
+
+      </article>
+
+    </div>
+
+  </section>
+
+
+  <!-- ================= SOURCES ================= -->
+
+  <section class="section">
+
+    <div class="section-heading">
+
+      <span class="eyebrow">
+        OFFICIAL SOURCES
+      </span>
+
+      <h2>
+        Data & Warning Sources
+      </h2>
+
+    </div>
+
+
+    <div class="source-grid">
+
+      <a
+        class="source-card"
+        href="https://sachet.ndma.gov.in/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+
+        <strong>
+          NDMA / SACHET
+        </strong>
+
+        <span>
+          National disaster alerts and early warnings
+        </span>
+
+      </a>
+
+
+      <a
+        class="source-card"
+        href="https://mausam.imd.gov.in/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+
+        <strong>
+          IMD
+        </strong>
+
+        <span>
+          Weather forecasts and warnings
+        </span>
+
+      </a>
+
+
+      <a
+        class="source-card"
+        href="https://onlinemaps.surveyofindia.gov.in/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+
+        <strong>
+          Survey of India
+        </strong>
+
+        <span>
+          Administrative boundary datasets
+        </span>
+
+      </a>
+
+    </div>
+
+  </section>
+
+
+  <!-- ================= FOOTER ================= -->
+
+  <footer>
+
+    <strong>
+      🇮🇳 IndiaDisasterWatch
+    </strong>
+
+    <p>
+      Disaster awareness and information dashboard.
+    </p>
+
+    <p class="footer-warning">
+      This website does not guarantee disaster predictions.
+      Always follow official government emergency instructions.
+    </p>
+
+  </footer>
+
+
+  <!-- Leaflet JS -->
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  ></script>
+
+
+  <!-- Application JS -->
+
+  <script src="script.js"></script>
+
+</body>
+</html>
